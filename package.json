@@ -1,0 +1,11 @@
+{
+  "name": "finance-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
