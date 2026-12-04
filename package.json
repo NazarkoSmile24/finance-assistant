@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "start": "node server.cjs"
+    "start": "node --env-file=.env server.cjs"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "mysql2": "^3.26.1"
   }
 }
