@@ -20,9 +20,23 @@ const pool = mysql.createPool({
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-app.get('/', async (req, res) => {
+app.get('/', async (req, res, next) => {
   try {
-    const [expenses] = await pool.query(`
+    const [categories] = await pool.query(
+      'SELECT id, name FROM categories ORDER BY id'
+    );
+
+    // Категорія з адреси сторінки, наприклад /?categoryId=3.
+    const selectedCategoryId = req.query.categoryId ?? '';
+
+    if (
+      selectedCategoryId !== '' &&
+      !categories.some(category => String(category.id) === selectedCategoryId)
+    ) {
+      return res.status(400).send('Невідома категорія витрат.');
+    }
+
+    let sql = `
       SELECT
         e.expense_date,
         e.description,
@@ -30,13 +44,26 @@ app.get('/', async (req, res) => {
         c.name AS category
       FROM expenses AS e
       JOIN categories AS c ON c.id = e.category_id
-      ORDER BY e.expense_date DESC, e.id DESC
-    `);
+    `;
 
-    res.render('index', { expenses });
+    const params = [];
+
+    if (selectedCategoryId !== '') {
+      sql += ' WHERE e.category_id = ?';
+      params.push(selectedCategoryId);
+    }
+
+    sql += ' ORDER BY e.expense_date DESC, e.id DESC';
+
+    const [expenses] = await pool.execute(sql, params);
+
+    res.render('index', {
+      expenses,
+      categories,
+      selectedCategoryId,
+    });
   } catch (error) {
-    console.error('Помилка завантаження витрат:', error.code);
-    res.status(500).send('Не вдалося завантажити витрати з бази даних.');
+    next(error);
   }
 });
 
