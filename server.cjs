@@ -26,14 +26,40 @@ app.get('/', async (req, res, next) => {
       'SELECT id, name FROM categories ORDER BY id'
     );
 
-    // Категорія з адреси сторінки, наприклад /?categoryId=3.
-    const selectedCategoryId = req.query.categoryId ?? '';
+    const {
+      categoryId: selectedCategoryId = '',
+      dateFrom = '',
+      dateTo = '',
+    } = req.query;
 
     if (
       selectedCategoryId !== '' &&
       !categories.some(category => String(category.id) === selectedCategoryId)
     ) {
       return res.status(400).send('Невідома категорія витрат.');
+    }
+
+    const filters = { categories, selectedCategoryId, dateFrom, dateTo };
+
+    // Порожня дата означає, що відповідну межу періоду не задано.
+    const datesValid = [dateFrom, dateTo].every(
+      date => typeof date === 'string' && (date === '' || isValidDate(date))
+    );
+
+    let filterError = '';
+
+    if (!datesValid) {
+      filterError = 'Вкажи коректні дати.';
+    } else if (dateFrom && dateTo && dateFrom > dateTo) {
+      filterError = 'Початкова дата має бути ранішою за кінцеву або збігатися з нею.';
+    }
+
+    if (filterError) {
+      return res.status(400).render('index', {
+        ...filters,
+        expenses: [],
+        filterError,
+      });
     }
 
     let sql = `
@@ -46,22 +72,33 @@ app.get('/', async (req, res, next) => {
       JOIN categories AS c ON c.id = e.category_id
     `;
 
+    const conditions = [];
     const params = [];
 
-    if (selectedCategoryId !== '') {
-      sql += ' WHERE e.category_id = ?';
+    if (selectedCategoryId) {
+      conditions.push('e.category_id = ?');
       params.push(selectedCategoryId);
+    }
+
+    if (dateFrom) {
+      conditions.push('e.expense_date >= ?');
+      params.push(dateFrom);
+    }
+
+    if (dateTo) {
+      conditions.push('e.expense_date <= ?');
+      params.push(dateTo);
+    }
+
+    if (conditions.length > 0) {
+      sql += ' WHERE ' + conditions.join(' AND ');
     }
 
     sql += ' ORDER BY e.expense_date DESC, e.id DESC';
 
     const [expenses] = await pool.execute(sql, params);
 
-    res.render('index', {
-      expenses,
-      categories,
-      selectedCategoryId,
-    });
+    res.render('index', { ...filters, expenses, filterError });
   } catch (error) {
     next(error);
   }
