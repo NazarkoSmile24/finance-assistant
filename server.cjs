@@ -40,6 +40,109 @@ app.get('/', async (req, res) => {
   }
 });
 
+// Дає Express доступ до полів HTML-форми через req.body.
+app.use(express.urlencoded({ extended: false }));
+
+// Завантажуємо категорії і показуємо форму.
+// Якщо користувач помилився, повертаємо введені ним значення.
+async function showExpenseForm(res, form, error = '') {
+  const [categories] = await pool.query(
+    'SELECT id, name FROM categories ORDER BY id'
+  );
+
+  res.status(error ? 400 : 200).render('new-expense', {
+    categories,
+    form,
+    error,
+  });
+}
+
+// Відкриття форми із сьогоднішньою датою.
+app.get('/expenses/new', async (req, res, next) => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+
+  try {
+    await showExpenseForm(res, {
+      description: '',
+      amount: '',
+      expenseDate: `${year}-${month}-${day}`,
+      categoryId: '',
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Перевіряємо, що дата існує в календарі.
+function isValidDate(value) {
+  if (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  return !Number.isNaN(date.getTime())
+    && date.toISOString().slice(0, 10) === value;
+}
+
+// Збереження витрати після натискання кнопки.
+app.post('/expenses', async (req, res, next) => {
+  const form = {};
+
+  for (const field of ['description', 'amount', 'expenseDate', 'categoryId']) {
+    const value = req.body?.[field];
+    form[field] = typeof value === 'string' ? value.trim() : '';
+  }
+
+  // І 75,50, і 75.50 передаємо в MySQL як десятковий рядок.
+  const amount = form.amount.replace(',', '.');
+
+  let error = '';
+
+  if (!form.description || form.description.length > 255) {
+    error = 'Введи опис витрати довжиною до 255 символів.';
+  } else if (!/^\d{1,10}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0) {
+    error = 'Введи додатну суму до 9 999 999 999,99 грн, наприклад 75,50.';
+  } else if (!isValidDate(form.expenseDate)) {
+    error = 'Вибери коректну дату витрати.';
+  } else if (!/^[1-9]\d{0,9}$/.test(form.categoryId)) {
+    error = 'Вибери категорію зі списку.';
+  }
+
+  try {
+    if (error) {
+      await showExpenseForm(res, form, error);
+      return;
+    }
+
+    // Запис створюється лише тоді, коли вибрана категорія є в базі.
+    const [result] = await pool.execute(`
+      INSERT INTO expenses (amount, description, expense_date, category_id)
+      SELECT ?, ?, ?, id
+      FROM categories
+      WHERE id = ?
+    `, [amount, form.description, form.expenseDate, form.categoryId]);
+
+    if (result.affectedRows === 0) {
+      await showExpenseForm(res, form, 'Вибери доступну категорію зі списку.');
+      return;
+    }
+
+    res.redirect(303, '/');
+  } catch (error) {
+    next(error);
+  }
+});
+
+// У браузері показуємо коротке повідомлення, а код помилки — у PowerShell.
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+
+  console.error('Помилка обробки запиту:', error.code ?? error.name);
+  res.status(500).send('Не вдалося обробити запит. Перевір термінал сервера.');
+});
+
 app.listen(port, '127.0.0.1', () => {
   console.log(`Фінансовий помічник запущено: http://localhost:${port}`);
 });
