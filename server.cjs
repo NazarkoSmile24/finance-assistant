@@ -281,6 +281,37 @@ app.post(['/expenses', '/expenses/:expenseId/edit'], async (req, res, next) => {
   }
 });
 
+app.post('/expenses/:expenseId/delete', async (req, res, next) => {
+  // Приймаємо видалення лише зі сторінки локального застосунку.
+  const origin = req.get('Origin');
+
+  if (
+    origin !== `http://localhost:${port}` &&
+    origin !== `http://127.0.0.1:${port}`
+  ) {
+    return res.status(403).send('Відкрий історію витрат і повтори дію.');
+  }
+
+  if (req.body?.confirmDelete !== 'yes') {
+    return res.status(400).send('Потрібно підтвердити видалення.');
+  }
+
+  try {
+    const [result] = await pool.execute(
+      'DELETE FROM expenses WHERE id = ?',
+      [req.params.expenseId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).send('Витрату не знайдено. Можливо, її вже видалено.');
+    }
+
+    res.redirect(303, '/' + res.locals.historyQuery);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // У браузері показуємо коротке повідомлення, а код помилки — у PowerShell.
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
