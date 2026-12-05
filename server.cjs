@@ -2,6 +2,18 @@ const express = require('express');
 const path = require('node:path');
 const pool = require('./db.cjs');
 
+const { suggestCategory } = require('./categorize.cjs');
+const { createHmac, randomBytes } = require('node:crypto');
+
+const suggestionKey = randomBytes(32);
+
+// Підпис пов’язує пропозицію ШІ з конкретним описом витрати.
+function signSuggestion(description, categoryId) {
+  return createHmac('sha256', suggestionKey)
+    .update(JSON.stringify([description, String(categoryId)]))
+    .digest('hex');
+}
+
 const app = express();
 const port = 3000;
 
@@ -113,6 +125,47 @@ app.get('/', async (req, res, next) => {
 // Дає Express доступ до полів HTML-форми через req.body.
 app.use(express.urlencoded({ extended: false }));
 
+app.post('/expenses/suggest', async (req, res) => {
+  const origin = req.get('Origin');
+
+  if (
+    origin !== `http://localhost:${port}` &&
+    origin !== `http://127.0.0.1:${port}`
+  ) {
+    return res.status(403).json({
+      error: 'Відкрий форму в локальному застосунку й повтори запит.',
+    });
+  }
+
+  const description = typeof req.body?.description === 'string'
+    ? req.body.description.trim()
+    : '';
+
+  if (!description || description.length > 255) {
+    return res.status(400).json({
+      error: 'Введи опис витрати довжиною до 255 символів.',
+    });
+  }
+
+  try {
+    const category = await suggestCategory(description);
+
+    res.json({
+      categoryId: category.id,
+      categoryName: category.name,
+      signature: signSuggestion(description, category.id),
+    });
+  } catch (error) {
+    console.error('Помилка категоризації:', error.cause?.code ?? error.message);
+
+    const message = error.name === 'TimeoutError'
+      ? 'Модель не відповіла за 90 секунд. Повтори запит або вибери категорію вручну.'
+      : 'Не вдалося визначити категорію. Перевір Ollama або вибери категорію вручну.';
+
+    res.status(503).json({ error: message });
+  }
+});
+
 // Завантажуємо категорії і показуємо форму.
 // Якщо користувач помилився, повертаємо введені ним значення.
 async function showExpenseForm(res, form, error = '') {
@@ -204,6 +257,24 @@ app.post(['/expenses', '/expenses/:expenseId/edit'], async (req, res, next) => {
   // І 75,50, і 75.50 передаємо в MySQL як десятковий рядок.
   const amount = form.amount.replace(',', '.');
 
+  if (!req.params.expenseId && req.body?.suggestedCategoryId) {
+    const { suggestedCategoryId, suggestionSignature } = req.body;
+
+    if (
+      typeof suggestedCategoryId !== 'string' ||
+      suggestionSignature !== signSuggestion(form.description, suggestedCategoryId)
+    ) {
+      return showExpenseForm(
+        res,
+        form,
+        'Пропозиція ШІ застаріла. Визнач категорію ще раз або збережи вибрану вручну.'
+      ).catch(next);
+    }
+
+    form.suggestedCategoryId = suggestedCategoryId;
+    form.suggestionSignature = suggestionSignature;
+  }
+
   let error = '';
 
   if (!form.description || form.description.length > 255) {
@@ -224,13 +295,19 @@ app.post(['/expenses', '/expenses/:expenseId/edit'], async (req, res, next) => {
 
     if (req.params.expenseId) {
       const [result] = await pool.execute(`
-    UPDATE expenses
-    SET amount = ?,
-        description = ?,
-        expense_date = ?,
-        category_id = ?
-    WHERE id = ?
-  `, [
+        UPDATE expenses
+        SET suggested_category_id = CASE
+              WHEN CAST(description AS BINARY) = CAST(? AS BINARY)
+              THEN suggested_category_id
+              ELSE NULL
+            END,
+          amount = ?,
+          description = ?,
+          expense_date = ?,
+          category_id = ?
+        WHERE id = ?
+      `, [
+        form.description,
         amount,
         form.description,
         form.expenseDate,
@@ -247,11 +324,24 @@ app.post(['/expenses', '/expenses/:expenseId/edit'], async (req, res, next) => {
 
     // Запис створюється лише тоді, коли вибрана категорія є в базі.
     const [result] = await pool.execute(`
-      INSERT INTO expenses (amount, description, expense_date, category_id)
-      SELECT ?, ?, ?, id
+      INSERT INTO expenses (
+        amount,
+        description,
+        expense_date,
+        category_id,
+        suggested_category_id
+      )
+
+      SELECT ?, ?, ?, id, ?
       FROM categories
       WHERE id = ?
-    `, [amount, form.description, form.expenseDate, form.categoryId]);
+    `, [
+      amount,
+      form.description,
+      form.expenseDate,
+      form.suggestedCategoryId ?? null,
+      form.categoryId,
+    ]);
 
     if (result.affectedRows === 0) {
       await showExpenseForm(res, form, 'Вибери доступну категорію зі списку.');
