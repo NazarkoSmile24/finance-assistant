@@ -20,6 +20,23 @@ const pool = mysql.createPool({
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+// Зберігаємо вибрані фільтри в посиланнях і адресі форми.
+app.use((req, res, next) => {
+  const filters = new URLSearchParams();
+
+  for (const name of ['categoryId', 'dateFrom', 'dateTo']) {
+    const value = req.query[name];
+
+    if (typeof value === 'string' && value !== '') {
+      filters.set(name, value);
+    }
+  }
+
+  res.locals.historyQuery = filters.size ? `?${filters}` : '';
+  res.locals.expenseId = null;
+  next();
+});
+
 app.get('/', async (req, res, next) => {
   try {
     const [categories] = await pool.query(
@@ -64,6 +81,7 @@ app.get('/', async (req, res, next) => {
 
     let sql = `
       SELECT
+        e.id,
         e.expense_date,
         e.description,
         e.amount,
@@ -150,8 +168,44 @@ function isValidDate(value) {
     && date.toISOString().slice(0, 10) === value;
 }
 
+// Перевіряємо номер витрати і для відкриття, і для збереження змін.
+app.param('expenseId', (req, res, next, value) => {
+  if (!/^[1-9]\d{0,9}$/.test(value) || Number(value) > 4294967295) {
+    return res.status(404).send('Витрату не знайдено.');
+  }
+
+  res.locals.expenseId = value;
+  next();
+});
+
+// Відкриваємо форму з даними вибраної витрати.
+app.get('/expenses/:expenseId/edit', async (req, res, next) => {
+  try {
+    const [rows] = await pool.execute(`
+      SELECT description, amount, expense_date, category_id
+      FROM expenses
+      WHERE id = ?
+    `, [req.params.expenseId]);
+
+    const expense = rows[0];
+
+    if (!expense) {
+      return res.status(404).send('Витрату не знайдено.');
+    }
+
+    await showExpenseForm(res, {
+      description: expense.description,
+      amount: expense.amount.replace('.', ','),
+      expenseDate: expense.expense_date,
+      categoryId: String(expense.category_id),
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Збереження витрати після натискання кнопки.
-app.post('/expenses', async (req, res, next) => {
+app.post(['/expenses', '/expenses/:expenseId/edit'], async (req, res, next) => {
   const form = {};
 
   for (const field of ['description', 'amount', 'expenseDate', 'categoryId']) {
@@ -180,6 +234,29 @@ app.post('/expenses', async (req, res, next) => {
       return;
     }
 
+    if (req.params.expenseId) {
+      const [result] = await pool.execute(`
+    UPDATE expenses
+    SET amount = ?,
+        description = ?,
+        expense_date = ?,
+        category_id = ?
+    WHERE id = ?
+  `, [
+        amount,
+        form.description,
+        form.expenseDate,
+        form.categoryId,
+        req.params.expenseId,
+      ]);
+
+      if (result.affectedRows === 0) {
+        return res.status(404).send('Витрату не знайдено.');
+      }
+
+      return res.redirect(303, '/' + res.locals.historyQuery);
+    }
+
     // Запис створюється лише тоді, коли вибрана категорія є в базі.
     const [result] = await pool.execute(`
       INSERT INTO expenses (amount, description, expense_date, category_id)
@@ -195,6 +272,11 @@ app.post('/expenses', async (req, res, next) => {
 
     res.redirect(303, '/');
   } catch (error) {
+    if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+      return showExpenseForm(res, form, 'Вибери доступну категорію зі списку.')
+        .catch(next);
+    }
+
     next(error);
   }
 });
