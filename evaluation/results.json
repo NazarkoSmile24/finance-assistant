@@ -1,0 +1,461 @@
+{
+  "testedAt": "2026-12-09T18:02:41.038Z",
+  "model": "qwen3:4b",
+  "total": 50,
+  "correct": 45,
+  "wrong": 5,
+  "failed": 0,
+  "accuracyPercent": 90,
+  "results": [
+    {
+      "id": 1,
+      "description": "Молоко, яйця і хліб у магазині біля дому",
+      "expected": "Продукти",
+      "predicted": "Продукти",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 4.97
+    },
+    {
+      "id": 2,
+      "description": "Кілограм яблук на базарі",
+      "expected": "Продукти",
+      "predicted": "Продукти",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.2
+    },
+    {
+      "id": 3,
+      "description": "Пачка гречки та олія для приготування вечері",
+      "expected": "Продукти",
+      "predicted": "Продукти",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.33
+    },
+    {
+      "id": 4,
+      "description": "Заморожені овочі з продуктового магазину",
+      "expected": "Продукти",
+      "predicted": "Продукти",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.31
+    },
+    {
+      "id": 5,
+      "description": "Куряче філе для домашнього обіду",
+      "expected": "Продукти",
+      "predicted": "Продукти",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.27
+    },
+    {
+      "id": 6,
+      "description": "Борошно та дріжджі, щоб спекти хліб удома",
+      "expected": "Продукти",
+      "predicted": "Продукти",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.3
+    },
+    {
+      "id": 7,
+      "description": "Пляшка питної води і банани на касі супермаркету",
+      "expected": "Продукти",
+      "predicted": "Продукти",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.29
+    },
+    {
+      "id": 8,
+      "description": "Замовив піцу з доставкою з піцерії",
+      "expected": "Кафе та ресторани",
+      "predicted": "Кафе та ресторани",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.26
+    },
+    {
+      "id": 9,
+      "description": "Бізнес-ланч у закладі біля офісу",
+      "expected": "Кафе та ресторани",
+      "predicted": "Кафе та ресторани",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.22
+    },
+    {
+      "id": 10,
+      "description": "Дві порції вареників у їдальні",
+      "expected": "Кафе та ресторани",
+      "predicted": "Кафе та ресторани",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.33
+    },
+    {
+      "id": 11,
+      "description": "Бургер і картопля фрі у фастфуді",
+      "expected": "Кафе та ресторани",
+      "predicted": "Кафе та ресторани",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.25
+    },
+    {
+      "id": 12,
+      "description": "Оплатив сніданок у бістро",
+      "expected": "Кафе та ресторани",
+      "predicted": "Кафе та ресторани",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.29
+    },
+    {
+      "id": 13,
+      "description": "Рамен на виніс із японського ресторану",
+      "expected": "Кафе та ресторани",
+      "predicted": "Кафе та ресторани",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.28
+    },
+    {
+      "id": 14,
+      "description": "Десерт і лимонад за столиком у кондитерській",
+      "expected": "Кафе та ресторани",
+      "predicted": "Кафе та ресторани",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.31
+    },
+    {
+      "id": 15,
+      "description": "Поповнив проїзну картку для метро",
+      "expected": "Транспорт",
+      "predicted": "Транспорт",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.31
+    },
+    {
+      "id": 16,
+      "description": "Квиток на потяг зі Львова до Києва",
+      "expected": "Транспорт",
+      "predicted": "Транспорт",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.24
+    },
+    {
+      "id": 17,
+      "description": "Проїзд у міському трамваї",
+      "expected": "Транспорт",
+      "predicted": "Транспорт",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.34
+    },
+    {
+      "id": 18,
+      "description": "Заправив автомобіль бензином",
+      "expected": "Транспорт",
+      "predicted": "Транспорт",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.23
+    },
+    {
+      "id": 19,
+      "description": "Оплатив паркування автомобіля на дві години",
+      "expected": "Транспорт",
+      "predicted": "Транспорт",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.2
+    },
+    {
+      "id": 20,
+      "description": "Квиток на міжміський автобус",
+      "expected": "Транспорт",
+      "predicted": "Транспорт",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.26
+    },
+    {
+      "id": 21,
+      "description": "Оплата оренди квартири за грудень",
+      "expected": "Житло й комунальні послуги",
+      "predicted": "Житло й комунальні послуги",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.2
+    },
+    {
+      "id": 22,
+      "description": "Оплатив рахунок за електроенергію",
+      "expected": "Житло й комунальні послуги",
+      "predicted": "Житло й комунальні послуги",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.19
+    },
+    {
+      "id": 23,
+      "description": "Платіж водоканалу за холодну воду",
+      "expected": "Житло й комунальні послуги",
+      "predicted": "Житло й комунальні послуги",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.32
+    },
+    {
+      "id": 24,
+      "description": "Рахунок за опалення квартири",
+      "expected": "Житло й комунальні послуги",
+      "predicted": "Житло й комунальні послуги",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.33
+    },
+    {
+      "id": 25,
+      "description": "Оплата газу за показниками лічильника",
+      "expected": "Житло й комунальні послуги",
+      "predicted": "Житло й комунальні послуги",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.31
+    },
+    {
+      "id": 26,
+      "description": "Щомісячний внесок ОСББ на утримання будинку",
+      "expected": "Житло й комунальні послуги",
+      "predicted": "Житло й комунальні послуги",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.31
+    },
+    {
+      "id": 27,
+      "description": "Консультація сімейного лікаря",
+      "expected": "Здоров’я",
+      "predicted": "Здоров’я",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.23
+    },
+    {
+      "id": 28,
+      "description": "Придбав ліки за рецептом в аптеці",
+      "expected": "Здоров’я",
+      "predicted": "Здоров’я",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.23
+    },
+    {
+      "id": 29,
+      "description": "Оплатив аналіз крові в лабораторії",
+      "expected": "Здоров’я",
+      "predicted": "Здоров’я",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.21
+    },
+    {
+      "id": 30,
+      "description": "Пломбування зуба у стоматолога",
+      "expected": "Здоров’я",
+      "predicted": "Здоров’я",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.32
+    },
+    {
+      "id": 31,
+      "description": "Перевірка зору в офтальмолога",
+      "expected": "Здоров’я",
+      "predicted": "Здоров’я",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.3
+    },
+    {
+      "id": 32,
+      "description": "Сеанс реабілітації після травми коліна",
+      "expected": "Здоров’я",
+      "predicted": "Здоров’я",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.19
+    },
+    {
+      "id": 33,
+      "description": "Оплата заняття з репетитором математики",
+      "expected": "Навчання",
+      "predicted": "Інше",
+      "correct": false,
+      "error": null,
+      "durationSeconds": 0.32
+    },
+    {
+      "id": 34,
+      "description": "Підручник з історії для підготовки до іспиту",
+      "expected": "Навчання",
+      "predicted": "Навчання",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.27
+    },
+    {
+      "id": 35,
+      "description": "Онлайн-курс із програмування на JavaScript",
+      "expected": "Навчання",
+      "predicted": "Навчання",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.24
+    },
+    {
+      "id": 36,
+      "description": "Оплатив семестр навчання в університеті",
+      "expected": "Навчання",
+      "predicted": "Навчання",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.23
+    },
+    {
+      "id": 37,
+      "description": "Збір за складання іспиту з англійської мови",
+      "expected": "Навчання",
+      "predicted": "Навчання",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.25
+    },
+    {
+      "id": 38,
+      "description": "Робочий зошит для занять на мовних курсах",
+      "expected": "Навчання",
+      "predicted": "Навчання",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.24
+    },
+    {
+      "id": 39,
+      "description": "Два квитки на вечірній кіносеанс",
+      "expected": "Розваги",
+      "predicted": "Розваги",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.28
+    },
+    {
+      "id": 40,
+      "description": "Придбав гру в Steam",
+      "expected": "Розваги",
+      "predicted": "Інше",
+      "correct": false,
+      "error": null,
+      "durationSeconds": 0.3
+    },
+    {
+      "id": 41,
+      "description": "Квиток на концерт улюбленого гурту",
+      "expected": "Розваги",
+      "predicted": "Розваги",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.31
+    },
+    {
+      "id": 42,
+      "description": "Година боулінгу з друзями",
+      "expected": "Розваги",
+      "predicted": "Кафе та ресторани",
+      "correct": false,
+      "error": null,
+      "durationSeconds": 0.31
+    },
+    {
+      "id": 43,
+      "description": "Вхідний квиток у парк атракціонів",
+      "expected": "Розваги",
+      "predicted": "Інше",
+      "correct": false,
+      "error": null,
+      "durationSeconds": 0.22
+    },
+    {
+      "id": 44,
+      "description": "Місячна підписка на сервіс перегляду фільмів",
+      "expected": "Розваги",
+      "predicted": "Розваги",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.26
+    },
+    {
+      "id": 45,
+      "description": "Замінив блискавку на куртці в ательє",
+      "expected": "Інше",
+      "predicted": "Інше",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.21
+    },
+    {
+      "id": 46,
+      "description": "Зробив дублікат ключа від валізи",
+      "expected": "Інше",
+      "predicted": "Інше",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.22
+    },
+    {
+      "id": 47,
+      "description": "Надіслав посилку поштою",
+      "expected": "Інше",
+      "predicted": "Інше",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.26
+    },
+    {
+      "id": 48,
+      "description": "Купив чохол для телефона",
+      "expected": "Інше",
+      "predicted": "Інше",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.27
+    },
+    {
+      "id": 49,
+      "description": "Стрижка в перукарні",
+      "expected": "Інше",
+      "predicted": "Кафе та ресторани",
+      "correct": false,
+      "error": null,
+      "durationSeconds": 0.31
+    },
+    {
+      "id": 50,
+      "description": "Надрукував фотографії на паспорт",
+      "expected": "Інше",
+      "predicted": "Інше",
+      "correct": true,
+      "error": null,
+      "durationSeconds": 0.35
+    }
+  ]
+}
