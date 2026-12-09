@@ -1,0 +1,10 @@
+<header>
+  <div class="shell top">
+    <a class="brand" href="/"><i>₴</i> Баланс</a>
+    <nav aria-label="Фінанси">
+      <a href="<%= onDashboard ? '' : '/finances' + historyQuery %>#overview">Огляд</a>
+      <a href="<%= onDashboard ? '' : '/finances' + historyQuery %>#history">Історія витрат</a>
+      <a href="/statistics<%= historyQuery %>">Статистика</a>
+    </nav>
+  </div>
+</header>

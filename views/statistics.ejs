@@ -1,0 +1,77 @@
+<% function money(value) { return String(value).replace('.', ',' ) + ' грн' ; } function displayDate(value) { return
+  value.split('-').reverse().join('.'); } %>
+
+  <!DOCTYPE html>
+  <html lang="uk">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика витрат — Фінансовий помічник</title>
+
+    <link rel="stylesheet" href="/balans/style.css">
+  </head>
+
+  <body>
+    <%- include('partials/header', {onDashboard:false}) %>
+      <main class="shell">
+        <section class="card">
+          <a href="/finances<%= historyQuery %>#history">← До історії та фільтрів</a>
+
+          <h1>Статистика витрат</h1>
+
+          <p>
+            <strong>Період:</strong>
+            <% if (dateFrom && dateTo) { %>
+              <%= displayDate(dateFrom) %> — <%= displayDate(dateTo) %>
+                  <% } else if (dateFrom) { %>
+                    від <%= displayDate(dateFrom) %>
+                      <% } else if (dateTo) { %>
+                        до <%= displayDate(dateTo) %>
+                          <% } else { %>
+                            увесь час
+                            <% } %>
+          </p>
+
+          <p><strong>Категорія:</strong>
+            <%= categoryName %>
+          </p>
+
+          <div class="total">
+            Загальна сума
+            <strong>
+              <%= money(grandTotal) %>
+            </strong>
+          </div>
+
+          <% if (summary.length===0) { %>
+            <p>За вибраними умовами витрат немає.</p>
+            <% } else { %>
+              <h2>Розподіл за категоріями</h2>
+
+              <ul class="categories">
+                <% for (const item of summary) { %>
+                  <% const percent=Number(item.categoryTotal) / Number(grandTotal) * 100; %>
+                    <li>
+                      <div class="category-row">
+                        <strong>
+                          <%= item.category %>
+                        </strong>
+                        <span>
+                          <%= money(item.categoryTotal) %>
+                            (<%= percent.toLocaleString('uk-UA', { maximumFractionDigits: 1 }) %> %)
+                        </span>
+                      </div>
+
+                      <div class="track" aria-hidden="true">
+                        <div class="bar" style="width: <%= percent %>%"></div>
+                      </div>
+                    </li>
+                    <% } %>
+              </ul>
+              <% } %>
+        </section>
+      </main><%- include('partials/up') %>
+  </body>
+
+  </html>

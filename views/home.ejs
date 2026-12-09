@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Баланс · Персональний фінансовий помічник</title>
+    <link rel="stylesheet" href="/balans/style.css">
+    <link rel="stylesheet" href="/balans/home.css">
+</head>
+
+<body class="landing">
+    <header>
+        <div class="shell top"><a class="brand" href="./"><i>₴</i> Баланс</a>
+            <nav aria-label="Головна навігація"><a href="#about">Про мене</a><a href="/finances">Мої фінанси</a></nav>
+        </div>
+    </header>
+    <main>
+        <section class="intro shell">
+            <div class="copy">
+                <h1>Особисті фінанси<br><em>у балансі.</em></h1>
+                <p>Записуй щоденні витрати, підбирай для них категорії та переглядай підсумки місяця.</p><a class="cta"
+                    href="/finances">Перейти до фінансів</a>
+            </div>
+            <div class="scene" aria-hidden="true">
+                <div class="orbit"></div>
+                <div class="orbit second"></div>
+                <div class="coin back">₴</div>
+                <div class="coin front">₴</div>
+                <div class="coin tiny">₴</div>
+            </div><a class="down" href="#about"><span>↓</span> Про мене</a>
+        </section>
+        <section id="about">
+            <div class="shell about">
+                <h2>Про мене</h2>
+                <div>
+                    <h3>Привіт, я Назар.</h3>
+                    <p>Я розробляю «Баланс» як курсовий проєкт. Мене цікавить, як за коротким описом покупки визначити,
+                        куди віднести витрату. Наприклад, кава в зернах із супермаркету й капучино в кав’ярні належать
+                        до різних категорій.</p>
+                    <p>У курсовому застосунку категорію пропонує локальна модель Qwen3 через Ollama. Її пропозицію можна
+                        прийняти або змінити перед збереженням витрати.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <button id="up" type="button" aria-label="Прокрутити нагору" title="Прокрутити нагору" hidden>↑</button>
+    <script src="/balans/nav.js"></script>
+</body>
+
+</html>

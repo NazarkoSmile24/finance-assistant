@@ -1,0 +1,36 @@
+<% const editing=expenseId !==null; %>
+  <% if (error) { %>
+    <p role="alert">
+      <%= error %>
+    </p>
+    <% } %>
+      <form method="post" action="<%= editing ? '/expenses/' + expenseId + '/edit' + historyQuery : '/expenses' %>">
+        <div class="inputs">
+          <label>Опис<input name="description" value="<%= form.description %>" placeholder="Наприклад, таксі до вокзалу"
+              maxlength="255" required></label>
+          <label>Сума, грн<input name="amount" value="<%= form.amount %>" inputmode="decimal" placeholder="0,00"
+              required></label>
+          <label>Дата<input type="date" name="expenseDate" value="<%= form.expenseDate %>" required></label>
+          <label>Категорія<select name="categoryId" required>
+              <option value="">Обери категорію</option>
+              <% for (const c of categories) { %>
+                <option value="<%= c.id %>" <%=String(c.id)===form.categoryId ? 'selected' : '' %>><%= c.name %>
+                </option>
+                <% } %>
+            </select></label>
+        </div>
+        <div class="actions">
+          <% if (!editing) { %>
+            <input type="hidden" name="suggestedCategoryId" value="<%= form.suggestedCategoryId ?? '' %>">
+            <input type="hidden" name="suggestionSignature" value="<%= form.suggestionSignature ?? '' %>">
+            <button type="button" id="suggest-category" class="secondary">✧ Визначити категорію</button>
+            <% } %>
+              <button type="submit">
+                <%= editing ? 'Зберегти зміни' : 'Зберегти витрату' %>
+              </button>
+        </div>
+        <% if (!editing) { %>
+          <p id="suggestion-status" role="status"></p>
+          <script defer src="/balans/suggest.js"></script>
+          <% } %>
+      </form>

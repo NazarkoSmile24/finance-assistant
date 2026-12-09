@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Форма витрати · Баланс</title>
+    <link rel="stylesheet" href="/balans/style.css">
+</head>
+
+<body>
+    <%- include('partials/header', {onDashboard: false}) %>
+        <main class="shell">
+            <section class="card"><a href="/finances<%= historyQuery %>#history">До історії витрат</a>
+                <h1>
+                    <%= expenseId ? 'Редагувати витрату' : 'Додати витрату' %>
+                </h1><%- include('partials/expense-form') %>
+            </section>
+        </main>
+        <%- include('partials/up') %>
+</body>
+
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Огляд фінансів · Баланс</title>
+  <link rel="stylesheet" href="/balans/style.css">
+</head>
+
+<body>
+  <%- include('partials/header', {onDashboard: true}) %>
+    <main class="shell">
+      <section id="overview">
+        <div class="heading">
+          <h1>Огляд фінансів</h1>
+          <% if (overview) { %>
+            <form action="/finances#overview" class="period">
+              <input type="hidden" name="categoryId" value="<%= selectedCategoryId %>"><input type="hidden"
+                name="dateFrom" value="<%= dateFrom %>"><input type="hidden" name="dateTo" value="<%= dateTo %>">
+              <label>Місяць огляду<input type="month" name="month" value="<%= overview.month %>"
+                  required></label><button>Показати</button>
+            </form>
+            <% } %>
+        </div>
+        <% if (overview) { const peak=Math.max(1,...overview.days); %>
+          <div class="hero">
+            <div>Витрати за місяць<strong>
+                <%= overview.total.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2}) %> ₴
+              </strong><small>Кількість витрат: <%= overview.count %></small></div>
+            <div class="chart"><b>Витрати за днями</b>
+              <div id="bars">
+                <% overview.days.forEach((v,i)=> { %><i title="<%= i+1 %>: <%= (v/100).toFixed(2) %> грн"
+                    style="height:<%= Math.max(2,100*v/peak) %>%"></i>
+                  <% }) %>
+              </div>
+              <div class="axis"><span>1</span><span>
+                  <%= overview.days.length %>
+                </span></div>
+            </div>
+          </div>
+          <% } %>
+      </section>
+      <section class="card">
+        <h2>Додати витрату</h2><%- include('partials/expense-form',
+          {error:'',form:{description:'',amount:'',expenseDate:today,categoryId:''}}) %>
+      </section>
+      <section id="history" class="card">
+        <h2>Історія витрат</h2>
+        <form action="/finances#history" class="filters">
+          <% if (overview) { %><input type="hidden" name="month" value="<%= overview.month %>">
+            <% } %>
+              <label>Категорія<select name="categoryId">
+                  <option value="">Усі категорії</option>
+                  <% for (const c of categories) { %>
+                    <option value="<%= c.id %>" <%=String(c.id)===selectedCategoryId ? 'selected' : '' %>><%= c.name %>
+                    </option>
+                    <% } %>
+                </select></label>
+              <label>Від<input type="date" name="dateFrom" value="<%= dateFrom %>"></label><label>До<input type="date"
+                  name="dateTo" value="<%= dateTo %>"></label>
+              <div class="filter-buttons"><button>Показати</button><a
+                  href="/finances<%= overview ? '?month=' + overview.month : '' %>#history">Скинути</a></div>
+        </form>
+        <% if (filterError) { %>
+          <p class="filter-error" role="alert">
+            <%= filterError %>
+          </p>
+          <% } else if (expenses.length===0) { %>
+            <% if (dateFrom || dateTo) { %>
+              <p>За вибраними умовами витрат немає.</p>
+              <% } else if (selectedCategoryId) { %>
+                <p>У вибраній категорії витрат немає.</p>
+                <% } else { %>
+                  <p>Поки що витрат немає.</p>
+                  <% } %>
+                    <% } else { %>
+                      <div class="scroll">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>Дата</th>
+                              <th>Опис</th>
+                              <th>Категорія</th>
+                              <th class="amount">Сума</th>
+                              <th>Дії</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <% for (const expense of expenses) { %>
+                              <tr>
+                                <td>
+                                  <%= expense.expense_date.split('-').reverse().join('.') %>
+                                </td>
+                                <td>
+                                  <%= expense.description %>
+                                </td>
+                                <td>
+                                  <%= expense.category %>
+                                </td>
+                                <td class="amount">
+                                  <%= expense.amount.replace('.', ',' ) %> грн
+                                </td>
+                                <td>
+                                  <div class="expense-actions">
+                                    <a href="/expenses/<%= expense.id %>/edit<%= historyQuery %>">
+                                      Редагувати
+                                    </a>
+
+                                    <button type="button" class="delete-link"
+                                      data-delete-url="/expenses/<%= expense.id %>/delete<%= historyQuery %>"
+                                      data-description="<%= expense.description %>"
+                                      data-amount="<%= expense.amount.replace('.', ',') %>"
+                                      data-date="<%= expense.expense_date.split('-').reverse().join('.') %>">
+                                      Видалити
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                              <% } %>
+                          </tbody>
+                        </table>
+                      </div>
+                      <% } %>
+      </section>
+    </main>
+    <dialog id="delete-dialog" aria-labelledby="delete-title">
+      <h2 id="delete-title">Видалити витрату?</h2>
+      <p id="delete-details"></p>
+      <p>Цю дію неможливо скасувати.</p>
+
+      <form id="delete-form" method="post">
+        <button type="button" id="cancel-delete" autofocus>
+          Скасувати
+        </button>
+
+        <button type="submit" name="confirmDelete" value="yes">
+          Так, видалити
+        </button>
+      </form>
+    </dialog>
+
+    <script>
+      const dialog = document.getElementById('delete-dialog');
+      const deleteForm = document.getElementById('delete-form');
+      const details = document.getElementById('delete-details');
+
+      for (const button of document.querySelectorAll('[data-delete-url]')) {
+        button.addEventListener('click', () => {
+          const { deleteUrl, description, amount, date } = button.dataset;
+
+          deleteForm.action = deleteUrl;
+          details.textContent = `${date} — ${description} — ${amount} грн`;
+          dialog.showModal();
+        });
+      }
+
+      document.getElementById('cancel-delete').addEventListener('click', () => {
+        dialog.close();
+      });
+    </script>
+
+    <%- include('partials/up') %>
+</body>
+
+</html>
