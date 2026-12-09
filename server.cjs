@@ -37,7 +37,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get('/', async (req, res, next) => {
+app.get(['/', '/statistics'], async (req, res, next) => {
   try {
     const [categories] = await pool.query(
       'SELECT id, name FROM categories ORDER BY id'
@@ -108,9 +108,37 @@ app.get('/', async (req, res, next) => {
       params.push(dateTo);
     }
 
-    if (conditions.length > 0) {
-      sql += ' WHERE ' + conditions.join(' AND ');
+    const where = conditions.length > 0
+      ? ' WHERE ' + conditions.join(' AND ')
+      : '';
+
+    if (req.path === '/statistics') {
+      const [summary] = await pool.execute(`
+    SELECT
+      c.name AS category,
+      SUM(e.amount) AS categoryTotal,
+      SUM(SUM(e.amount)) OVER () AS grandTotal
+    FROM expenses AS e
+    JOIN categories AS c ON c.id = e.category_id
+    ${where}
+    GROUP BY c.id, c.name
+    ORDER BY categoryTotal DESC, c.name
+  `, params);
+
+      const grandTotal = summary[0]?.grandTotal ?? '0.00';
+
+      return res.render('statistics', {
+        summary,
+        grandTotal,
+        dateFrom,
+        dateTo,
+        categoryName: categories.find(
+          item => String(item.id) === selectedCategoryId
+        )?.name ?? 'Усі категорії',
+      });
     }
+
+    sql += where;
 
     sql += ' ORDER BY e.expense_date DESC, e.id DESC';
 
