@@ -5,3 +5,5 @@ node_modules/
 *.log
 ~$*.docx
 /mysql-public-key.pem
+План_курсової_роботи.docx
+Звіт/
