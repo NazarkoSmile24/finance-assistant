@@ -37,7 +37,13 @@ app.use((req, res, next) => {
   next();
 });
 
-app.get(['/', '/statistics'], async (req, res, next) => {
+app.use('/balans', express.static(path.join(__dirname, 'public', 'balans')));
+app.get('/', (req, res) => {
+  if (res.locals.historyQuery) return res.redirect('/finances' + res.locals.historyQuery);
+  res.render('home');
+});
+
+app.get(['/finances', '/statistics'], async (req, res, next) => {
   try {
     const [categories] = await pool.query(
       'SELECT id, name FROM categories ORDER BY id'
@@ -70,6 +76,31 @@ app.get(['/', '/statistics'], async (req, res, next) => {
     } else if (dateFrom && dateTo && dateFrom > dateTo) {
       filterError = 'Початкова дата має бути ранішою за кінцеву або збігатися з нею.';
     }
+
+    const today = new Date().toLocaleDateString('sv-SE');
+    let overview = null;
+    if (req.path === '/finances') {
+      const month = req.query.month ?? today.slice(0, 7);
+      if (typeof month !== 'string' || !isValidDate(month + '-01')) {
+        return res.status(400).send('Некоректний місяць.');
+      }
+      const start = month + '-01';
+      const [daily] = await pool.execute(`
+        SELECT DAY(expense_date) AS day, SUM(amount) AS total, COUNT(*) AS entries
+        FROM expenses
+        WHERE expense_date >= ? AND expense_date < DATE_ADD(?, INTERVAL 1 MONTH)
+        GROUP BY DAY(expense_date)
+      `, [start, start]);
+      const [year, number] = month.split('-').map(Number);
+      const days = Array(new Date(year, number, 0).getDate()).fill(0);
+      let count = 0;
+      for (const row of daily) {
+        days[row.day - 1] = Math.round(Number(row.total) * 100);
+        count += Number(row.entries);
+      }
+      overview = { month, days, count, total: days.reduce((a, b) => a + b, 0) / 100 };
+    }
+    Object.assign(filters, { today, overview });
 
     if (filterError) {
       return res.status(400).render('index', {
@@ -347,7 +378,7 @@ app.post(['/expenses', '/expenses/:expenseId/edit'], async (req, res, next) => {
         return res.status(404).send('Витрату не знайдено.');
       }
 
-      return res.redirect(303, '/' + res.locals.historyQuery);
+      return res.redirect(303, '/finances' + res.locals.historyQuery + '#history');
     }
 
     // Запис створюється лише тоді, коли вибрана категорія є в базі.
@@ -376,7 +407,7 @@ app.post(['/expenses', '/expenses/:expenseId/edit'], async (req, res, next) => {
       return;
     }
 
-    res.redirect(303, '/');
+    res.redirect(303, '/finances#history');
   } catch (error) {
     if (error.code === 'ER_NO_REFERENCED_ROW_2') {
       return showExpenseForm(res, form, 'Вибери доступну категорію зі списку.')
@@ -412,7 +443,7 @@ app.post('/expenses/:expenseId/delete', async (req, res, next) => {
       return res.status(404).send('Витрату не знайдено. Можливо, її вже видалено.');
     }
 
-    res.redirect(303, '/' + res.locals.historyQuery);
+    res.redirect(303, '/finances' + res.locals.historyQuery + '#history');
   } catch (error) {
     next(error);
   }
